@@ -40,7 +40,13 @@ class Command(BaseCommand):
             else:
                 self.stdout.write(self.style.WARNING(f"{obj.key} configuration already exists"))
 
-        keys = ["IS_GOOGLE_ENABLED", "IS_GITHUB_ENABLED", "IS_GITLAB_ENABLED", "IS_GITEA_ENABLED"]
+        keys = [
+            "IS_GOOGLE_ENABLED",
+            "IS_GITHUB_ENABLED",
+            "IS_GITLAB_ENABLED",
+            "IS_GITEA_ENABLED",
+            "IS_ENTRA_ENABLED",
+        ]
         if not InstanceConfiguration.objects.filter(key__in=keys).exists():
             for key in keys:
                 if key == "IS_GOOGLE_ENABLED":
@@ -142,6 +148,30 @@ class Command(BaseCommand):
                         value = "0"
                     InstanceConfiguration.objects.create(
                         key="IS_GITEA_ENABLED",
+                        value=value,
+                        category="AUTHENTICATION",
+                        is_encrypted=False,
+                    )
+                    self.stdout.write(self.style.SUCCESS(f"{key} loaded with value from environment variable."))
+                if key == "IS_ENTRA_ENABLED":
+                    ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET = get_configuration_value(
+                        [
+                            {
+                                "key": "ENTRA_CLIENT_ID",
+                                "default": os.environ.get("ENTRA_CLIENT_ID", ""),
+                            },
+                            {
+                                "key": "ENTRA_CLIENT_SECRET",
+                                "default": os.environ.get("ENTRA_CLIENT_SECRET", ""),
+                            },
+                        ]
+                    )
+                    if bool(ENTRA_CLIENT_ID) and bool(ENTRA_CLIENT_SECRET):
+                        value = "1"
+                    else:
+                        value = "0"
+                    InstanceConfiguration.objects.create(
+                        key="IS_ENTRA_ENABLED",
                         value=value,
                         category="AUTHENTICATION",
                         is_encrypted=False,

@@ -44,6 +44,10 @@ from .views import (
     GiteaOauthInitiateEndpoint,
     GiteaCallbackSpaceEndpoint,
     GiteaOauthInitiateSpaceEndpoint,
+    EntraCallbackEndpoint,
+    EntraOauthInitiateEndpoint,
+    EntraCallbackSpaceEndpoint,
+    EntraOauthInitiateSpaceEndpoint,
 )
 
 urlpatterns = [
@@ -149,5 +153,18 @@ urlpatterns = [
         "spaces/gitea/callback/",
         GiteaCallbackSpaceEndpoint.as_view(),
         name="space-gitea-callback",
+    ),
+    ## Entra (Microsoft Entra ID) Oauth
+    path("entra/", EntraOauthInitiateEndpoint.as_view(), name="entra-initiate"),
+    path("entra/callback/", EntraCallbackEndpoint.as_view(), name="entra-callback"),
+    path(
+        "spaces/entra/",
+        EntraOauthInitiateSpaceEndpoint.as_view(),
+        name="space-entra-initiate",
+    ),
+    path(
+        "spaces/entra/callback/",
+        EntraCallbackSpaceEndpoint.as_view(),
+        name="space-entra-callback",
     ),
 ]
